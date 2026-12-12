@@ -1,5 +1,14 @@
 # Telegram Work Bot
 
+## Инструкции на русском языке
+
+| Руководство | Читать на GitHub | Сохранить со всеми иллюстрациями |
+| --- | --- | --- |
+| Установка и администрирование · Windows, macOS и Linux | [Открыть](docs/guides/Telegram_Work_Bot_Start.md) | [Скачать HTML](https://github.com/alexnagor-eng/Telegram-Work-Bot/raw/refs/heads/main/docs/guides/Telegram_Work_Bot_Start.html) |
+| Работа в Telegram · исполнитель и согласующий | [Открыть](docs/guides/Telegram_Work_Bot_User.md) | [Скачать HTML](https://github.com/alexnagor-eng/Telegram-Work-Bot/raw/refs/heads/main/docs/guides/Telegram_Work_Bot_User.html) |
+
+[Скачать только обе инструкции в ZIP](https://github.com/alexnagor-eng/Telegram-Work-Bot/raw/refs/heads/main/docs/guides/Telegram_Work_Bot_Guides.zip) · [Скачать программу и обе инструкции в ZIP](https://github.com/alexnagor-eng/Telegram-Work-Bot/archive/refs/heads/main.zip). Для чтения без интернета откройте скачанный HTML в браузере. В архиве обе инструкции находятся в папке `docs/guides`.
+
 Integrated construction work tracking product: FastAPI, aiogram Telegram Bot, Web Admin,
 PostgreSQL and shared services for scoped catalogs, VOR/estimate XLSX source imports,
 production planning, manual and Excel facts, approvals/corrections, notifications,
