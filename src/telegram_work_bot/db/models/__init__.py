@@ -1,0 +1,98 @@
+"""Import every M01 model so SQLAlchemy and Alembic see complete metadata."""
+
+from telegram_work_bot.db.models.fact_import import FactImportBatch
+from telegram_work_bot.db.models.identity import (
+    Organization,
+    Permission,
+    Role,
+    RolePermission,
+    User,
+    UserAccessScope,
+    UserRole,
+    WebSession,
+)
+from telegram_work_bot.db.models.production import (
+    WorkItemCreationLine,
+    WorkItemCreationOperation,
+    WorkItemReconciliationLine,
+    WorkItemReconciliationOperation,
+)
+from telegram_work_bot.db.models.project import (
+    ConstructionObject,
+    Location,
+    Project,
+    Section,
+    Unit,
+    WorkSystem,
+)
+from telegram_work_bot.db.models.reporting import ReportingThreshold
+from telegram_work_bot.db.models.source import (
+    DocumentVersion,
+    ImportJob,
+    ImportMapping,
+    SourceDocument,
+    SourceRow,
+)
+from telegram_work_bot.db.models.system import AuditLog, Backup, Notification, NotificationSetting
+from telegram_work_bot.db.models.work import (
+    ApprovalCommandResult,
+    ApprovalEvent,
+    ApprovalRoute,
+    ApprovalRouteTemplate,
+    ApprovalRouteTemplateStep,
+    ApprovalStep,
+    Correction,
+    CorrectionEvidence,
+    WorkItem,
+    WorkItemAllocation,
+    WorkReport,
+    WorkReportComment,
+    WorkReportPhoto,
+    WorkReportStatusHistory,
+)
+
+__all__ = [
+    "ApprovalCommandResult",
+    "ApprovalEvent",
+    "ApprovalRoute",
+    "ApprovalRouteTemplate",
+    "ApprovalRouteTemplateStep",
+    "ApprovalStep",
+    "AuditLog",
+    "Backup",
+    "ConstructionObject",
+    "Correction",
+    "CorrectionEvidence",
+    "DocumentVersion",
+    "FactImportBatch",
+    "ImportJob",
+    "ImportMapping",
+    "Location",
+    "Notification",
+    "NotificationSetting",
+    "Organization",
+    "Permission",
+    "Project",
+    "ReportingThreshold",
+    "Role",
+    "RolePermission",
+    "Section",
+    "SourceDocument",
+    "SourceRow",
+    "Unit",
+    "User",
+    "UserAccessScope",
+    "UserRole",
+    "WebSession",
+    "WorkItem",
+    "WorkItemAllocation",
+    "WorkItemCreationLine",
+    "WorkItemCreationOperation",
+    "WorkItemReconciliationLine",
+    "WorkItemReconciliationOperation",
+    "WorkReport",
+    "WorkReportComment",
+    "WorkReportPhoto",
+    "WorkReportStatusHistory",
+    "WorkSystem",
+]

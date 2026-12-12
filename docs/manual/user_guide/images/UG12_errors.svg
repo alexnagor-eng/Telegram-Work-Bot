@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="326" viewBox="0 0 1200 326">
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="40" font-family="Arial" font-size="30" fill="#163653">Схема действий пользователя</text>
+<rect x="30.0" y="66" width="356.6666666666667" height="75" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="48.84895833333334" y="112.0" font-family="Arial" font-size="24" fill="#172C3F">Определите текущий диалог</text>
+<path d="M390.6666666666667 103.5h27" stroke="#426A8B" stroke-width="3"/><path d="M417.6666666666667 103.5l-9 -7v14z" fill="#426A8B"/>
+<rect x="421.6666666666667" y="66" width="356.6666666666667" height="75" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="457.5" y="112.0" font-family="Arial" font-size="24" fill="#172C3F">/cancel или /review_cancel</text>
+<path d="M782.3333333333334 103.5h27" stroke="#426A8B" stroke-width="3"/><path d="M809.3333333333334 103.5l-9 -7v14z" fill="#426A8B"/>
+<rect x="813.3333333333334" y="66" width="356.6666666666667" height="75" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="858.1666666666667" y="112.0" font-family="Arial" font-size="24" fill="#172C3F">Свежие /fact или /review</text>
+<rect x="30.0" y="166" width="356.6666666666667" height="75" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="72.84895833333334" y="196.5" font-family="Arial" font-size="24" fill="#172C3F">Проверьте сохранённый</text>
+<text x="152.87239583333334" y="227.5" font-family="Arial" font-size="24" fill="#172C3F">результат</text>
+<path d="M390.6666666666667 203.5h27" stroke="#426A8B" stroke-width="3"/><path d="M417.6666666666667 203.5l-9 -7v14z" fill="#426A8B"/>
+<rect x="421.6666666666667" y="166" width="356.6666666666667" height="75" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="463.015625" y="196.5" font-family="Arial" font-size="24" fill="#172C3F">Исправьте данные, если</text>
+<text x="566.5" y="227.5" font-family="Arial" font-size="24" fill="#172C3F">нужно</text>
+<path d="M782.3333333333334 203.5h27" stroke="#426A8B" stroke-width="3"/><path d="M809.3333333333334 203.5l-9 -7v14z" fill="#426A8B"/>
+<rect x="813.3333333333334" y="166" width="356.6666666666667" height="75" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="836.1744791666667" y="196.5" font-family="Arial" font-size="24" fill="#172C3F">Подтверждайте актуальную</text>
+<text x="954.1666666666667" y="227.5" font-family="Arial" font-size="24" fill="#172C3F">запись</text>
+<text x="30" y="316" font-family="Arial" font-size="21" fill="#4B5661">Порядок действий, не скриншот интерфейса Telegram</text></svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="531" viewBox="0 0 1200 531">
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="40" font-family="Arial" font-size="30" fill="#163653">Схема действий пользователя</text>
+<text x="30" y="496" font-family="Arial" font-size="19" fill="#4B5661">Выберите нужную ветвь, а не все варианты подряд</text>
+<rect x="30.0" y="66" width="552.5" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="143.7734375" y="133.0" font-family="Arial" font-size="29" fill="#172C3F">Согласовать полностью</text>
+<rect x="617.5" y="66" width="552.5" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="743.265625" y="133.0" font-family="Arial" font-size="29" fill="#172C3F">Согласовать частично</text>
+<rect x="30.0" y="201" width="552.5" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="235.25" y="268.0" font-family="Arial" font-size="29" fill="#172C3F">Отклонить</text>
+<rect x="617.5" y="201" width="552.5" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="745.2578125" y="268.0" font-family="Arial" font-size="29" fill="#172C3F">Вернуть на доработку</text>
+<rect x="30.0" y="336" width="552.5" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="49.7578125" y="403.0" font-family="Arial" font-size="29" fill="#172C3F">Количество / комментарий по запросу</text>
+<path d="M586.5 391.0h27" stroke="#426A8B" stroke-width="3"/><path d="M613.5 391.0l-9 -7v14z" fill="#426A8B"/>
+<rect x="617.5" y="336" width="552.5" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="716.8046875" y="403.0" font-family="Arial" font-size="29" fill="#172C3F">Подтвердить → результат</text>
+<text x="30" y="521" font-family="Arial" font-size="21" fill="#4B5661">Порядок действий, не скриншот интерфейса Telegram</text></svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="396" viewBox="0 0 1200 396">
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="40" font-family="Arial" font-size="30" fill="#163653">Схема действий пользователя</text>
+<rect x="30.0" y="66" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="180.83333333333334" y="133.0" font-family="Arial" font-size="29" fill="#172C3F">/fact</text>
+<path d="M390.6666666666667 121.0h27" stroke="#426A8B" stroke-width="3"/><path d="M417.6666666666667 121.0l-9 -7v14z" fill="#426A8B"/>
+<rect x="421.6666666666667" y="66" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="473.5078125" y="116.0" font-family="Arial" font-size="29" fill="#172C3F">Внести факт через</text>
+<text x="539.0234375" y="150.0" font-family="Arial" font-size="29" fill="#172C3F">Telegram</text>
+<path d="M782.3333333333334 121.0h27" stroke="#426A8B" stroke-width="3"/><path d="M809.3333333333334 121.0l-9 -7v14z" fill="#426A8B"/>
+<rect x="813.3333333333334" y="66" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="851.1979166666667" y="116.0" font-family="Arial" font-size="29" fill="#172C3F">Продолжить / начать</text>
+<text x="949.6666666666667" y="150.0" font-family="Arial" font-size="29" fill="#172C3F">новый</text>
+<rect x="30.0" y="201" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="90.84114583333334" y="268.0" font-family="Arial" font-size="29" fill="#172C3F">Выберите объект</text>
+<path d="M390.6666666666667 256.0h27" stroke="#426A8B" stroke-width="3"/><path d="M417.6666666666667 256.0l-9 -7v14z" fill="#426A8B"/>
+<rect x="421.6666666666667" y="201" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="455.0078125" y="251.0" font-family="Arial" font-size="29" fill="#172C3F">Локация → раздел →</text>
+<text x="544.5" y="285.0" font-family="Arial" font-size="29" fill="#172C3F">система</text>
+<path d="M782.3333333333334 256.0h27" stroke="#426A8B" stroke-width="3"/><path d="M809.3333333333334 256.0l-9 -7v14z" fill="#426A8B"/>
+<rect x="813.3333333333334" y="201" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="865.1744791666667" y="251.0" font-family="Arial" font-size="29" fill="#172C3F">Производственная</text>
+<text x="936.6666666666667" y="285.0" font-family="Arial" font-size="29" fill="#172C3F">позиция</text>
+<text x="30" y="386" font-family="Arial" font-size="21" fill="#4B5661">Порядок действий, не скриншот интерфейса Telegram</text></svg>

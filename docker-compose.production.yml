@@ -1,0 +1,108 @@
+# Requires Docker Compose >= 2.24.4 (!override / !reset).
+# Always combine with docker-compose.yml; secrets live outside the checkout.
+x-production-app: &production-app
+  image: telegram-work-bot:${APP_IMAGE_TAG:?Set APP_IMAGE_TAG to the accepted package SHA}
+  logging: &bounded-logs
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+  environment: &production-environment
+    ENVIRONMENT: production
+    SESSION_COOKIE_SECURE: "true"
+    DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:?Required}:${POSTGRES_PASSWORD:?Required}@db:5432/${POSTGRES_DB:?Required}
+
+services:
+  db:
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      POSTGRES_DB: ${POSTGRES_DB:?Required}
+    logging: *bounded-logs
+  migrate:
+    <<: *production-app
+    environment:
+      <<: *production-environment
+    profiles: ["maintenance"]
+  api:
+    <<: *production-app
+    ports: !reset []
+    depends_on: !override
+      db:
+        condition: service_healthy
+    environment:
+      <<: *production-environment
+  web:
+    <<: *production-app
+    ports: !reset []
+    depends_on: !override
+      db:
+        condition: service_healthy
+    environment:
+      <<: *production-environment
+    # Only Caddy exposes this private Docker upstream. Trust its scheme/client IP.
+    command: ["uvicorn", "telegram_work_bot.web.app:app", "--host", "0.0.0.0", "--port", "8001", "--proxy-headers", "--forwarded-allow-ips", "*"]
+  bot:
+    <<: *production-app
+    ports: !reset []
+    depends_on: !override
+      db:
+        condition: service_healthy
+    environment:
+      <<: *production-environment
+      BOT_ENABLED: ${BOT_ENABLED:?Required}
+      BOT_TOKEN: ${BOT_TOKEN:?Required}
+  notification-worker:
+    <<: *production-app
+    depends_on: !override
+      db:
+        condition: service_healthy
+    environment:
+      <<: *production-environment
+      BOT_TOKEN: ${BOT_TOKEN:?Required}
+    # The existing module does not initialize redacting/rotating logging itself.
+    # Operational wrapper only; scheduler/delivery behavior is unchanged.
+    command:
+      - python
+      - -c
+      - |
+        import logging
+        from telegram_work_bot.core.config import get_settings
+        from telegram_work_bot.core.logging import configure_logging
+        configure_logging(get_settings(), "notification-worker")
+        from telegram_work_bot.notifications.__main__ import main
+        try:
+            main()
+        except Exception:
+            logging.exception("Notification worker stopped")
+            raise SystemExit(1)
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    cap_add: ["NET_BIND_SERVICE"]
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?Owner must select an HTTPS domain}
+      ACME_EMAIL: ${ACME_EMAIL:?Required for certificate operations}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *bounded-logs
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  caddy_data:
+  caddy_config:

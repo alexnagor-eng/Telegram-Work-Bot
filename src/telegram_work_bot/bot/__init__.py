@@ -1,0 +1,1 @@
+"""Aiogram Telegram bot skeleton."""

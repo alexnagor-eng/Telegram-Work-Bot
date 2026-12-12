@@ -1,0 +1,51 @@
+# Environment and credentials (keep environment files outside OneDrive)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python environments, caches, and build output
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Runtime data must stay outside this synchronized source tree
+logs/
+*.log
+*.log.*
+runtime/
+storage/
+uploads/
+photos/
+exports/
+backups/
+backup/
+tmp/
+temp/
+postgres-data/
+pgdata/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.pyc
+.agent/tasks/
+.agent/evidence/
+.agent/active/
+.agent/checkpoints/
+.cep/

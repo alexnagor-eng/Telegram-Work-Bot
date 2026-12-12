@@ -1,0 +1,17 @@
+{
+    email {$ACME_EMAIL}
+    # Admin API remains accessible only inside this container.
+    admin 127.0.0.1:2019
+}
+
+{$PUBLIC_DOMAIN} {
+    encode gzip
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "same-origin"
+    }
+    # Web serves its own /api and /auth routes; do not route them to API.
+    reverse_proxy web:8001
+    # No access log: query strings may contain sensitive application data.
+}

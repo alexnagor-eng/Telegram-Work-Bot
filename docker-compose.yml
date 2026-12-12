@@ -1,0 +1,183 @@
+name: telegram-work-bot
+
+x-app-common: &app-common
+  build:
+    context: .
+    target: runtime
+  image: telegram-work-bot:0.0.0
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  environment: &app-environment
+    APP_NAME: Telegram Work Bot
+    ENVIRONMENT: ${ENVIRONMENT:-development}
+    DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-telegram_work_bot}:${POSTGRES_PASSWORD:-telegram_work_bot_dev}@db:5432/${POSTGRES_DB:-telegram_work_bot}
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    LOG_MAX_BYTES: ${LOG_MAX_BYTES:-10485760}
+    LOG_BACKUP_COUNT: ${LOG_BACKUP_COUNT:-5}
+    PHOTO_STORAGE_ROOT: /var/lib/telegram-work-bot/photos
+    WORK_REPORT_BACKDATE_DAYS: ${WORK_REPORT_BACKDATE_DAYS:-31}
+    FACT_IMPORT_MAX_BYTES: ${FACT_IMPORT_MAX_BYTES:-10485760}
+    FACT_IMPORT_MAX_ROWS: ${FACT_IMPORT_MAX_ROWS:-500}
+    FACT_IMPORT_MAX_REFERENCES: ${FACT_IMPORT_MAX_REFERENCES:-10000}
+    WORK_REPORT_PHOTO_MAX_BYTES: ${WORK_REPORT_PHOTO_MAX_BYTES:-20971520}
+    WORK_REPORT_PHOTO_MAX_PIXELS: ${WORK_REPORT_PHOTO_MAX_PIXELS:-40000000}
+    SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-twb_session}
+    SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-28800}
+    SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+    SESSION_TOUCH_INTERVAL_SECONDS: ${SESSION_TOUCH_INTERVAL_SECONDS:-300}
+    LOGIN_RATE_LIMIT_ATTEMPTS: ${LOGIN_RATE_LIMIT_ATTEMPTS:-5}
+    LOGIN_RATE_LIMIT_WINDOW_SECONDS: ${LOGIN_RATE_LIMIT_WINDOW_SECONDS:-300}
+    PASSWORD_MIN_LENGTH: ${PASSWORD_MIN_LENGTH:-12}
+  volumes:
+    - app_runtime:/var/lib/telegram-work-bot
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-telegram_work_bot}
+      POSTGRES_USER: ${POSTGRES_USER:-telegram_work_bot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-telegram_work_bot_dev}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  migrate:
+    build:
+      context: .
+      target: runtime
+    image: telegram-work-bot:0.0.0
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      <<: *app-environment
+      LOG_FILE: /var/lib/telegram-work-bot/logs/migrate.log
+    volumes:
+      - app_runtime:/var/lib/telegram-work-bot
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["alembic", "upgrade", "head"]
+
+  api:
+    <<: *app-common
+    environment:
+      <<: *app-environment
+      LOG_FILE: /var/lib/telegram-work-bot/logs/api.log
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${API_PORT:-8000}:8000"
+    command: ["uvicorn", "telegram_work_bot.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  web:
+    <<: *app-common
+    environment:
+      <<: *app-environment
+      LOG_FILE: /var/lib/telegram-work-bot/logs/web.log
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${WEB_PORT:-8001}:8001"
+    command: ["uvicorn", "telegram_work_bot.web.app:app", "--host", "0.0.0.0", "--port", "8001"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/ready', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  bot:
+    <<: *app-common
+    environment:
+      <<: *app-environment
+      LOG_FILE: /var/lib/telegram-work-bot/logs/bot.log
+      BOT_ENABLED: ${BOT_ENABLED:-false}
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      BOT_HEALTH_HOST: 0.0.0.0
+      BOT_HEALTH_PORT: 8081
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${BOT_HEALTH_PORT:-8081}:8081"
+    command: ["python", "-m", "telegram_work_bot.bot"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health/ready', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  notification-worker:
+    profiles: ["notifications"]
+    <<: *app-common
+    environment:
+      <<: *app-environment
+      LOG_FILE: /var/lib/telegram-work-bot/logs/notification-worker.log
+      BOT_TOKEN: ${BOT_TOKEN:-}
+    command: ["python", "-m", "telegram_work_bot.notifications"]
+
+  test:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    image: telegram-work-bot-test:0.0.0
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      <<: *app-environment
+      TEST_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-telegram_work_bot}:${POSTGRES_PASSWORD:-telegram_work_bot_dev}@db:5432/${POSTGRES_DB:-telegram_work_bot}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "scripts/check.py"]
+
+volumes:
+  postgres_data:
+  app_runtime:

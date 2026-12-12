@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="396" viewBox="0 0 1200 396">
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="40" font-family="Arial" font-size="30" fill="#163653">Схема действий пользователя</text>
+<rect x="30.0" y="66" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="82.83333333333334" y="116.0" font-family="Arial" font-size="29" fill="#172C3F">Пример: КорпусА /</text>
+<text x="146.83333333333334" y="150.0" font-family="Arial" font-size="29" fill="#172C3F">Секция 1</text>
+<path d="M390.6666666666667 121.0h27" stroke="#426A8B" stroke-width="3"/><path d="M417.6666666666667 121.0l-9 -7v14z" fill="#426A8B"/>
+<rect x="421.6666666666667" y="66" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="469.5" y="133.0" font-family="Arial" font-size="29" fill="#172C3F">ОВиК / Вентиляция</text>
+<path d="M782.3333333333334 121.0h27" stroke="#426A8B" stroke-width="3"/><path d="M809.3333333333334 121.0l-9 -7v14z" fill="#426A8B"/>
+<rect x="813.3333333333334" y="66" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="837.6666666666667" y="116.0" font-family="Arial" font-size="29" fill="#172C3F">WI-УЧЕБНЫЙ: Монтаж</text>
+<text x="898.6822916666667" y="150.0" font-family="Arial" font-size="29" fill="#172C3F">воздуховодов</text>
+<rect x="30.0" y="201" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="75.34114583333334" y="251.0" font-family="Arial" font-size="29" fill="#172C3F">Дата: разрешённый</text>
+<text x="176.33333333333334" y="285.0" font-family="Arial" font-size="29" fill="#172C3F">день</text>
+<path d="M390.6666666666667 256.0h27" stroke="#426A8B" stroke-width="3"/><path d="M417.6666666666667 256.0l-9 -7v14z" fill="#426A8B"/>
+<rect x="421.6666666666667" y="201" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="490.0078125" y="251.0" font-family="Arial" font-size="29" fill="#172C3F">Количество: 1.5;</text>
+<text x="528.0078125" y="285.0" font-family="Arial" font-size="29" fill="#172C3F">рабочие: 2</text>
+<path d="M782.3333333333334 256.0h27" stroke="#426A8B" stroke-width="3"/><path d="M809.3333333333334 256.0l-9 -7v14z" fill="#426A8B"/>
+<rect x="813.3333333333334" y="201" width="356.6666666666667" height="110" rx="12" fill="#EFF5FA" stroke="#426A8B" stroke-width="2"/>
+<text x="843.6744791666667" y="251.0" font-family="Arial" font-size="29" fill="#172C3F">Чел.-часы: 4; учебная</text>
+<text x="937.1744791666667" y="285.0" font-family="Arial" font-size="29" fill="#172C3F">бригада</text>
+<text x="30" y="386" font-family="Arial" font-size="21" fill="#4B5661">Учебный пример; реальные значения берите из своих справочников. Это не экран Excel</text></svg>
