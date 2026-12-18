@@ -202,3 +202,7 @@ also require `finance.view` to prevent remapping a price column into an otherwis
 Existing preview reads omit original payload, row hash, financial values/diagnostics and financial
 changed-field names without finance access. Review/confirmation use vor.import and refresh access
 after locking. Every write requires CSRF through the API and records transactional audit.
+
+## Materials (0016–0025)
+
+Scoped materials.view gates reading. materials.export is a separate grant for XLSX, together with the relevant registry permissions. Documentary access, upload and review are separate opt-in grants; originals and financial derivatives require the applicable direct finance access. See the [Russian administrator guide](guides/Telegram_Work_Bot_Start.md).

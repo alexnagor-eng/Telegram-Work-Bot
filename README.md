@@ -1,4 +1,4 @@
-# Telegram Work Bot
+# Telegram Work Bot · v0.1.1
 
 ## Инструкции на русском языке
 
@@ -12,9 +12,13 @@
 Integrated construction work tracking product: FastAPI, aiogram Telegram Bot, Web Admin,
 PostgreSQL and shared services for scoped catalogs, VOR/estimate XLSX source imports,
 production planning, manual and Excel facts, approvals/corrections, notifications,
-reporting and XLSX exports. M00–M10 and Excel Fact Import v1 are implemented.
+reporting and XLSX exports. Materials planning, logistics, physical receipt, inspection, warehouse, custody and optional local OCR are included.
 
 Self-hosted distribution for independent installations. Each installation uses its own Telegram bot token, database, and administrator. Live Telegram delivery and production commissioning must be verified on the target environment.
+
+## Обновление и материалы
+
+Руководства выше описывают обновление с 0015 до 0025 с сохранением внешней конфигурации и именованных томов, резервное копирование, работу с материалами и подключение необязательного OCR. Перед обновлением сделайте согласованную резервную копию БД и файлов. Результат OCR требует ручной проверки и отдельной физической приёмки. Для выгрузки материалов требуется одновременно materials.view и materials.export, а также применимые специальные права. Точность OCR на реальных документах и ввод в эксплуатацию на Ryzen остаются отдельными этапами.
 
 ## Documentation
 
@@ -141,7 +145,7 @@ immutable security audit protection, indexes, and idempotent RBAC seed data.
 organization parent index, and concurrent location-cycle protection. Later revisions add
 production WorkItems (0005), WorkReports (0006), approval integrity
 (0007–0011), reporting (0012), notifications (0013–0014), and Excel import/provenance (0015).
-The single current head is `0015_excel_fact_import`. Install through the existing Alembic
+Revisions 0016–0025 add materials and logistics, inspection, warehouse, OCR, Telegram and Web workflows. The single current head is `0025_m13_purpose_export`. Install through the existing Alembic
 chain. Back up persistent data before future production migration; downgrade across 0015
 refuses any stored Excel import batch, including failed/cancelled history.
 Catalog API fields, filters, permissions and lifecycle are documented in

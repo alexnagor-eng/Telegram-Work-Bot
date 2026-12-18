@@ -238,6 +238,10 @@ class NotificationService:
 
     @classmethod
     async def delivery_allowed(cls, session: AsyncSession, notification: Notification) -> bool:
+        from telegram_work_bot.materials.telegram_notices import NOTICES, destination
+
+        if notification.event_type in NOTICES:
+            return await destination(session, notification) is not None
         user = await session.scalar(
             select(User).where(
                 User.id == notification.recipient_user_id,

@@ -11,6 +11,36 @@ from telegram_work_bot.db.models.identity import (
     UserRole,
     WebSession,
 )
+from telegram_work_bot.db.models.inspection import InspectionProfile, InspectionRecord
+from telegram_work_bot.db.models.journal import JournalExport, JournalRevision
+from telegram_work_bot.db.models.materials import (
+    Material,
+    MaterialCommand,
+    MaterialEvent,
+    MaterialGrant,
+    MaterialIntake,
+    MaterialLot,
+    MaterialLotPurpose,
+    MaterialOrder,
+    MaterialReceipt,
+    MaterialReceiptLine,
+    MaterialShipment,
+    MaterialShipmentLine,
+    MaterialSlice,
+    MaterialUnitRule,
+)
+from telegram_work_bot.db.models.materials_document import DocumentHandover
+from telegram_work_bot.db.models.materials_telegram import (
+    MaterialsChat,
+    MaterialsTelegramAction,
+    MaterialsTelegramEvidence,
+)
+from telegram_work_bot.db.models.ocr import OcrDocument, OcrOriginal, OcrRevision, OcrSubmission
+from telegram_work_bot.db.models.planning import (
+    MaterialOrderLine,
+    MaterialPlannedLine,
+    MaterialPlanningEvent,
+)
 from telegram_work_bot.db.models.production import (
     WorkItemCreationLine,
     WorkItemCreationOperation,
@@ -25,6 +55,12 @@ from telegram_work_bot.db.models.project import (
     Unit,
     WorkSystem,
 )
+from telegram_work_bot.db.models.receiving import (
+    MaterialConversionVersion,
+    ReceiptDraftVersion,
+    ReceiptExceptionApproval,
+    ReceiptIntakeIdentity,
+)
 from telegram_work_bot.db.models.reporting import ReportingThreshold
 from telegram_work_bot.db.models.source import (
     DocumentVersion,
@@ -34,6 +70,7 @@ from telegram_work_bot.db.models.source import (
     SourceRow,
 )
 from telegram_work_bot.db.models.system import AuditLog, Backup, Notification, NotificationSetting
+from telegram_work_bot.db.models.warehouse import WarehouseRecord
 from telegram_work_bot.db.models.work import (
     ApprovalCommandResult,
     ApprovalEvent,
@@ -63,16 +100,49 @@ __all__ = [
     "ConstructionObject",
     "Correction",
     "CorrectionEvidence",
+    "DocumentHandover",
     "DocumentVersion",
     "FactImportBatch",
     "ImportJob",
     "ImportMapping",
+    "InspectionProfile",
+    "InspectionRecord",
+    "JournalExport",
+    "JournalRevision",
     "Location",
+    "Material",
+    "MaterialCommand",
+    "MaterialConversionVersion",
+    "MaterialEvent",
+    "MaterialGrant",
+    "MaterialIntake",
+    "MaterialLot",
+    "MaterialLotPurpose",
+    "MaterialOrder",
+    "MaterialOrderLine",
+    "MaterialPlannedLine",
+    "MaterialPlanningEvent",
+    "MaterialReceipt",
+    "MaterialReceiptLine",
+    "MaterialShipment",
+    "MaterialShipmentLine",
+    "MaterialSlice",
+    "MaterialUnitRule",
+    "MaterialsChat",
+    "MaterialsTelegramAction",
+    "MaterialsTelegramEvidence",
     "Notification",
     "NotificationSetting",
+    "OcrDocument",
+    "OcrOriginal",
+    "OcrRevision",
+    "OcrSubmission",
     "Organization",
     "Permission",
     "Project",
+    "ReceiptDraftVersion",
+    "ReceiptExceptionApproval",
+    "ReceiptIntakeIdentity",
     "ReportingThreshold",
     "Role",
     "RolePermission",
@@ -83,6 +153,7 @@ __all__ = [
     "User",
     "UserAccessScope",
     "UserRole",
+    "WarehouseRecord",
     "WebSession",
     "WorkItem",
     "WorkItemAllocation",

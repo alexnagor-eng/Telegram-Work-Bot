@@ -196,7 +196,7 @@ Run as the administrator with sudo; commands with secret files run as root.
    dc run --rm migrate alembic check
    ```
 
-   Expected single head/current **`0015_excel_fact_import`**, check no pending schema changes.
+   Expected single head/current **`0025_m13_purpose_export`**, check no pending schema changes.
    Capture exit codes and protected logs. On failure keep writers stopped and follow rollback.
    Application startup does not run migrations: production override removes that dependency
    and places migrate in the maintenance profile. Reboots must not rerun migration blindly.
@@ -304,22 +304,14 @@ For a real disaster cutover, deliberately select the verified restored project a
 volumes, stop the old instance, provision real secrets, enable bot/worker/proxy and
 commission. Changing a project name does not magically attach old volume contents.
 
-### Local proof without server/secrets
+When the optional OCR worker is attached, stop it explicitly with the same project and both Compose files before using the operations helper to create a paired backup. The helper manages the base production services. Keep OCR stopped until the backup completes and restore validation passes. The OCR originals and revisions are part of PostgreSQL.
 
-```bash
-python3.12 -B scripts/verify_production.py --evidence-dir /tmp/twb-production-proof-UNIQUE
-```
+### Local recovery rehearsal
 
-Creates UUID-named disposable source/restore projects, synthetic credentials, no published
-app ports and no real Telegram connection. Builds pinned images/tooling; validates Compose
-and production Caddy config; checks current/heads/check, API/Web/disabled-bot health,
-DB/runtime persistence after restart, DB outage/recovery, paired backup, successful fresh
-restore with known row/file equality, rejection of corrupted/nonempty restore and restored
-health. It also proves forced-backup-failure service recovery, archive traversal rejection,
-restored file ownership and HTTPS forwarded redirect behavior. Cleans only its allocated
-Docker resources. Evidence/backup stays in the protected
-external directory; remove under local data policy after independent verification.
-Never interpret disabled-bot HTTP success as Telegram/notification delivery evidence.
+Use an isolated Compose project and synthetic credentials. Verify current/heads/check,
+API/Web/disabled-bot health, database and runtime persistence, paired backup and
+restore to empty volumes using the procedures above. Validate a known row and file
+hash before cutover. The public ZIP contains the runtime and operations helper.
 
 ## COMMISSIONING
 
@@ -329,7 +321,7 @@ for real-server scenarios until the installer verifies them.
 | Status | Responsible | Deadline | Risk | Check / evidence |
 | --- | --- | --- | --- | --- |
 | NOT VERIFIED | Deployment operator | Before cutover | Wrong candidate | Reviewed public package SHA and image IDs |
-| NOT VERIFIED | Deployment operator | Before cutover | Schema mismatch | current/heads 0015_excel_fact_import; Alembic check PASS |
+| NOT VERIFIED | Deployment operator | Before cutover | Schema mismatch | current/heads 0025_m13_purpose_export; Alembic check PASS |
 | NOT VERIFIED | Deployment operator | Before cutover | Exposure / TLS failure | Valid domain certificate/renewal config, redirect, only intended ports reachable externally |
 | NOT VERIFIED | Owner + operator | Before cutover | Access failure | Bootstrap admin, HTTPS login, secure cookie, CSRF protected action, representative Web/report/photo checks |
 | NOT VERIFIED | Deployment operator | Before cutover | Lost persistence | Controlled app restart and host reboot; known DB record/photo preserved; all services return |
@@ -362,8 +354,7 @@ Application rollback and database recovery are separate decisions.
 3. **0015 limitation:** downgrade raises `Cannot downgrade while Excel import history exists`
    if **any** fact_import_batches row exists, including CANCELLED/FAILED. Never delete batch
    history to force downgrade. Do not run destructive downgrade on shared/production data.
-   Use validated backup/recovery or an authorized forward migration. This package adds or
-   modifies no Alembic revisions and tests no production downgrade.
+   Use validated backup/recovery or an authorized forward migration. Later revisions 0016–0025 add Materials history; restore a paired backup for rollback across the update.
 4. Failed restore or corrupt backup: preserve old volumes, do not start the partial target,
    select another validated set and a new empty target. Recovery from an older backup loses
    later writes; owner must approve that data-loss window before real recovery.
@@ -423,5 +414,5 @@ incident excerpt before exporting. No real-secret redaction test is requested/pe
 
 References: [base Compose](../docker-compose.yml),
 [production override](../docker-compose.production.yml), [Caddyfile](../ops/Caddyfile),
-[operations helper](../scripts/production.py), [disposable proof](../scripts/verify_production.py),
+[operations helper](../scripts/production.py),
 [0015 downgrade guard](../alembic/versions/0015_excel_fact_import.py).

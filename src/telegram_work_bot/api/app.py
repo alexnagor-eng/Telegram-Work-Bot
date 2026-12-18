@@ -9,10 +9,16 @@ from telegram_work_bot import __version__
 from telegram_work_bot.api.approvals import build_approval_router
 from telegram_work_bot.api.catalog import build_catalog_router
 from telegram_work_bot.api.imports import build_import_router
+from telegram_work_bot.api.inspection import build_inspection_router
+from telegram_work_bot.api.journal import build_journal_router
 from telegram_work_bot.api.notifications import build_notification_router
+from telegram_work_bot.api.ocr import build_ocr_router
+from telegram_work_bot.api.planning import build_planning_router
 from telegram_work_bot.api.production import build_production_router
+from telegram_work_bot.api.receiving import build_receiving_router
 from telegram_work_bot.api.reporting import build_reporting_router
 from telegram_work_bot.api.routes import build_api_router
+from telegram_work_bot.api.warehouse import build_warehouse_router
 from telegram_work_bot.api.work_reports import build_work_report_router
 from telegram_work_bot.core.config import get_settings
 from telegram_work_bot.core.database import dispose_database
@@ -45,6 +51,12 @@ app.include_router(build_api_router())
 app.include_router(build_catalog_router())
 app.include_router(build_import_router())
 app.include_router(build_production_router())
+app.include_router(build_planning_router())
+app.include_router(build_receiving_router())
+app.include_router(build_inspection_router())
+app.include_router(build_warehouse_router())
+app.include_router(build_journal_router())
+app.include_router(build_ocr_router())
 app.include_router(build_work_report_router())
 app.include_router(build_approval_router())
 app.include_router(build_reporting_router())

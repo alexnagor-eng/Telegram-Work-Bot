@@ -203,6 +203,11 @@ class NotificationAdminService:
             raise AccessDeniedError("Access denied")
         if notification.status != "FAILED_TERMINAL":
             raise NotificationAdminError("Only terminal failures can be retried")
+        from telegram_work_bot.materials.telegram_notices import NOTICES
+        from telegram_work_bot.notifications.worker import MAX_ATTEMPTS
+
+        if notification.event_type in NOTICES and notification.attempts >= MAX_ATTEMPTS:
+            raise NotificationAdminError("Materials delivery attempt limit exhausted")
         previous = notification.status
         if not await NotificationService.delivery_allowed(session, notification):
             notification.status = "OBSOLETE"

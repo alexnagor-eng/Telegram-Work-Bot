@@ -4,7 +4,7 @@ x-app-common: &app-common
   build:
     context: .
     target: runtime
-  image: telegram-work-bot:0.0.0
+  image: telegram-work-bot:0.1.1
   restart: unless-stopped
   init: true
   read_only: true
@@ -62,7 +62,7 @@ services:
     build:
       context: .
       target: runtime
-    image: telegram-work-bot:0.0.0
+    image: telegram-work-bot:0.1.1
     restart: "no"
     read_only: true
     tmpfs:
@@ -157,26 +157,6 @@ services:
       BOT_TOKEN: ${BOT_TOKEN:-}
     command: ["python", "-m", "telegram_work_bot.notifications"]
 
-  test:
-    profiles: ["test"]
-    build:
-      context: .
-      target: test
-    image: telegram-work-bot-test:0.0.0
-    read_only: true
-    tmpfs:
-      - /tmp
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    environment:
-      <<: *app-environment
-      TEST_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-telegram_work_bot}:${POSTGRES_PASSWORD:-telegram_work_bot_dev}@db:5432/${POSTGRES_DB:-telegram_work_bot}
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    command: ["python", "scripts/check.py"]
 
 volumes:
   postgres_data:

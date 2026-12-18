@@ -77,7 +77,10 @@ class NotificationScheduler:
         local = local_now(current)
         if in_quiet_hours(current):
             return 0
+        from telegram_work_bot.materials.telegram_notices import enqueue_ocr
+
         created = await self._approval_jobs(session, current)
+        created += await enqueue_ocr(session)
         if time(9, 0) <= local.time() < time(10, 0):
             created += await self._digest_jobs(session, current, weekly=False)
             if local.weekday() == 0:

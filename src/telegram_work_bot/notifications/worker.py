@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
@@ -12,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from telegram_work_bot.core.database import session_scope
 from telegram_work_bot.db.models import Notification, User
+from telegram_work_bot.materials import telegram_notices as materials_notices
 from telegram_work_bot.notifications.service import NotificationService
 
 logger = logging.getLogger(__name__)
@@ -20,7 +22,9 @@ LEASE_SECONDS = 60
 
 
 class TelegramSender(Protocol):
-    async def send_message(self, *, chat_id: int, text: str) -> object: ...
+    async def send_message(
+        self, *, chat_id: int, text: str, message_thread_id: int | None = None
+    ) -> object: ...
 
 
 class NotificationWorker:
@@ -75,6 +79,20 @@ class NotificationWorker:
         if claim_token is None:
             return True
         async with session_scope() as session:
+            candidate = await session.get(Notification, notification_id)
+            materials = candidate is not None and candidate.event_type in materials_notices.NOTICES
+            binding = (
+                materials_notices.binding_id(candidate)
+                if materials and candidate is not None
+                else None
+            )
+        if materials:
+            try:
+                await self._process_materials(notification_id, claim_token, binding)
+            finally:
+                self._claim_tokens.pop(notification_id, None)
+            return True
+        async with session_scope() as session:
             notification = await session.scalar(
                 select(Notification).where(
                     Notification.id == notification_id,
@@ -106,6 +124,60 @@ class NotificationWorker:
         else:
             await self._record_delivered(notification_id)
         return True
+
+    async def _process_materials(self, identifier: UUID, token: str, binding: UUID | None) -> None:
+        sender = self.sender
+        assert sender is not None
+        async with materials_notices.publication_lock(binding):
+            async with session_scope() as session:
+                row = await session.scalar(
+                    select(Notification).where(
+                        Notification.id == identifier,
+                        Notification.status == "CLAIMED",
+                        Notification.claimed_by == token,
+                        Notification.lease_until > func.now(),
+                    )
+                )
+                if row is None:
+                    return
+                target = await materials_notices.destination(session, row)
+                if target is None:
+                    await self._mark_obsolete(session, identifier, token)
+                    return
+                if row.attempts >= MAX_ATTEMPTS:
+                    self._apply_failure(row, False, counted=True)
+                    return
+                if row.lease_until is None or row.lease_until <= datetime.now(UTC) + timedelta(
+                    seconds=15
+                ):
+                    return
+                defer_until = await materials_notices.throttle(session, row)
+                if defer_until is not None:
+                    row.status = "RETRY_WAIT"
+                    row.claimed_by = None
+                    row.lease_until = None
+                    row.next_attempt_at = defer_until
+                    return
+                # Charge the attempt before I/O, including a process crash after Telegram accepts.
+                row.attempts += 1
+            async with session_scope() as session:
+                if not await self._claim_is_current(session, identifier, token):
+                    return
+            try:
+                async with asyncio.timeout(12):
+                    if target[2] is None:
+                        sent = await sender.send_message(chat_id=target[0], text=target[1])
+                    else:
+                        sent = await sender.send_message(
+                            chat_id=target[0], text=target[1], message_thread_id=target[2]
+                        )
+            except Exception as error:
+                await self._record_failure(identifier, self._is_transient(error), counted=True)
+            else:
+                message_id = getattr(sent, "message_id", None)
+                await self._record_delivered(
+                    identifier, message_id=message_id if isinstance(message_id, int) else None
+                )
 
     @staticmethod
     async def _claim_is_current(
@@ -141,7 +213,9 @@ class NotificationWorker:
             )
         )
 
-    async def _record_delivered(self, notification_id: UUID) -> None:
+    async def _record_delivered(
+        self, notification_id: UUID, *, message_id: int | None = None
+    ) -> None:
         claim_token = self._claim_tokens.get(notification_id)
         if claim_token is None:
             return
@@ -165,8 +239,12 @@ class NotificationWorker:
             notification.lease_until = None
             notification.failure_category = None
             notification.failure_message = None
+            if message_id is not None and notification.event_type in materials_notices.NOTICES:
+                await materials_notices.link_card(session, notification, message_id)
 
-    async def _record_failure(self, notification_id: UUID, transient: bool) -> None:
+    async def _record_failure(
+        self, notification_id: UUID, transient: bool, *, counted: bool = False
+    ) -> None:
         claim_token = self._claim_tokens.get(notification_id)
         if claim_token is None:
             return
@@ -183,11 +261,14 @@ class NotificationWorker:
             )
             if notification is None:
                 return
-            self._apply_failure(notification, transient)
+            self._apply_failure(notification, transient, counted=counted)
 
     @staticmethod
-    def _apply_failure(notification: Notification, transient: bool) -> None:
-        notification.attempts += 1
+    def _apply_failure(
+        notification: Notification, transient: bool, *, counted: bool = False
+    ) -> None:
+        if not counted:
+            notification.attempts += 1
         notification.claimed_by = None
         notification.lease_until = None
         notification.failure_category = "TRANSIENT" if transient else "PERMANENT"

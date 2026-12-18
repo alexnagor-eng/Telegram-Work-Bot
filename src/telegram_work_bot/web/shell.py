@@ -43,6 +43,7 @@ NAV: tuple[NavItem, ...] = (
         "/work-items",
         ("workitem.view",),
     ),
+    NavItem("materials", "Материалы", "/materials", ("data.view",)),
     NavItem("reports", "Отчёты и аналитика", "/reports", ("report.view",)),
     NavItem("notifications", "Уведомления", "/notifications", ("notification.view",)),
     NavItem(
@@ -175,7 +176,7 @@ LOGIN_HTML = f"""<!doctype html>
   <body class="login-body">
     <main class="login-card">
       <h1>Вход в веб-панель</h1>
-      <form id="login-form">
+      <form id="login-form" method="post">
         <label>Электронная почта
           <input id="email" name="email" type="email" autocomplete="username" required>
         </label>

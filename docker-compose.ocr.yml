@@ -1,0 +1,33 @@
+services:
+  db:
+    networks: [default, ocr_database]
+  ocr-worker:
+    profiles: [ocr]
+    build:
+      context: .
+      dockerfile: Dockerfile.ocr
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-telegram_work_bot}:${POSTGRES_PASSWORD:-telegram_work_bot_dev}@db:5432/${POSTGRES_DB:-telegram_work_bot}
+      OCR_PARSER: /app/ocr/runtime.py
+      OCR_MODELS: /models
+    volumes:
+      - ${OCR_MODEL_DIR:?set OCR_MODEL_DIR to the local pinned OCR model directory}:/models:ro
+    networks: [ocr_database]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cpus: 4
+    mem_limit: 4g
+    pids_limit: 64
+
+networks:
+  ocr_database:
+    internal: true

@@ -12,6 +12,8 @@ from __future__ import annotations
 from fastapi import APIRouter
 from fastapi.responses import Response
 
+from telegram_work_bot.web.materials_assets import MATERIALS_CSS, MATERIALS_JS
+
 APP_CSS = """
 :root {
   --bg: #f4f5f7; --panel: #ffffff; --ink: #1c2530; --muted: #67707a;
@@ -319,6 +321,9 @@ async function mountSection() {
       await mod.mount(view);
     } else if (active === 'work-items') {
       const mod = await import('./work-items.js');
+      await mod.mount(view);
+    } else if (active === 'materials') {
+      const mod = await import('./materials.js');
       await mod.mount(view);
     } else if (active === 'reports') {
       const mod = await import('./reports.js');
@@ -3927,7 +3932,7 @@ export async function mount(view) {
 """
 
 ASSETS: dict[str, tuple[str, str]] = {
-    "app.css": (APP_CSS, "text/css"),
+    "app.css": (APP_CSS + MATERIALS_CSS, "text/css"),
     "http.js": (HTTP_JS, "application/javascript"),
     "paging.js": (PAGING_JS, "application/javascript"),
     "login.js": (LOGIN_JS, "application/javascript"),
@@ -3942,6 +3947,9 @@ ASSETS: dict[str, tuple[str, str]] = {
     "reports.js": (REPORTS_JS, "application/javascript"),
     "notifications.js": (NOTIFICATIONS_JS, "application/javascript"),
 }
+
+
+ASSETS["materials.js"] = (MATERIALS_JS, "text/javascript")
 
 
 def build_asset_router() -> APIRouter:

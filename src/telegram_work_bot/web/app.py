@@ -25,10 +25,17 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from telegram_work_bot import __version__
 from telegram_work_bot.api.catalog import build_catalog_router
 from telegram_work_bot.api.imports import build_import_router
+from telegram_work_bot.api.inspection import build_inspection_router
+from telegram_work_bot.api.journal import build_journal_router
+from telegram_work_bot.api.materials_web import build_materials_web_router
 from telegram_work_bot.api.notifications import build_notification_router
+from telegram_work_bot.api.ocr import build_ocr_router
+from telegram_work_bot.api.planning import build_planning_router
 from telegram_work_bot.api.production import build_production_router
+from telegram_work_bot.api.receiving import build_receiving_router
 from telegram_work_bot.api.reporting import build_reporting_router
 from telegram_work_bot.api.routes import build_api_router
+from telegram_work_bot.api.warehouse import build_warehouse_router
 from telegram_work_bot.core.config import get_settings
 from telegram_work_bot.core.database import dispose_database
 from telegram_work_bot.core.health import build_health_router
@@ -67,6 +74,17 @@ app.include_router(build_import_router())
 app.include_router(build_production_router())
 app.include_router(build_reporting_router())
 app.include_router(build_notification_router())
+for build_materials_router in (
+    build_materials_web_router,
+    build_planning_router,
+    build_receiving_router,
+    build_inspection_router,
+    build_journal_router,
+    build_warehouse_router,
+    build_ocr_router,
+):
+    app.include_router(build_materials_router())
+
 app.include_router(build_asset_router())
 app.include_router(build_page_router())
 

@@ -129,7 +129,7 @@ SourceDocument/DocumentVersion/SourceRow/WorkItemAllocation/WorkItem; deferred t
 согласует terminal status с `archived_at`, добавляет пять permission seed rows и database triggers
 для aggregate over-allocation, lifecycle и immutable confirmed provenance. Downgrade отказывается
 при наличии непредставимых M05 данных/статусов и ничего не remap/delete. Полный контракт —
-`milestones/M05.md`.
+ревизию 0005_m05_work_items.
 
 ### Фактическое выполнение (5)
 
@@ -327,3 +327,7 @@ sequential active-step decisions, terminal immutability, correction predecessor/
 append-only evidence/events/results/comments and the M07 WorkReport transition/result contract while
 preserving the M06 submitted-evidence protections. No historical fact evidence is backfilled.
 Downgrade to `0006` succeeds for empty M07 state and fails closed when M07-only workflow state exists.
+
+## Материалы (0016–0025)
+
+План, график, физическая приёмка и распределение хранятся отдельно. Партии и их части связывают входной контроль, складские движения, именную передачу, возврат и спор. Оригиналы OCR и версии документальных сведений сохраняются отдельно от физического учёта. Назначение партии и история корректировок сохраняются; текущий head — 0025_m13_purpose_export. См. [руководство](guides/Telegram_Work_Bot_User.md).
