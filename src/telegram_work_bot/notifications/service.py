@@ -9,7 +9,9 @@ from sqlalchemy import or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from telegram_work_bot.core.config import get_settings
 from telegram_work_bot.db.models import (
+    AccessRequest,
     ApprovalRoute,
     ApprovalStep,
     Correction,
@@ -255,6 +257,17 @@ class NotificationService:
         principal = await cls.access.load_principal(session, user.id)
         if principal is None:
             return False
+        if notification.event_type == "ACCESS_REQUEST_APPROVED":
+            if not get_settings().access_requests_enabled or notification.related_entity_id is None:
+                return False
+            row = await session.get(AccessRequest, notification.related_entity_id)
+            return bool(
+                row and row.status == "APPROVED" and row.approved_user_id == user.id
+                and row.telegram_id == user.telegram_id and row.activated_at is None
+                and notification.project_id is not None
+                and cls.access.allows(principal, PermissionCode.DATA_VIEW,
+                                      ResourceContext(project_id=notification.project_id))
+            )
         if notification.event_type in {DAILY_DIGEST, WEEKLY_DIGEST}:
             if notification.project_id is None:
                 return False

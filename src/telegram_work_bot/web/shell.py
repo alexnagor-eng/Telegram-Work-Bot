@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from html import escape
 
 from telegram_work_bot import __version__
+from telegram_work_bot.core.config import get_settings
 from telegram_work_bot.security.access import Principal
 
 APP_TITLE = "Telegram Work Bot — веб-панель"
@@ -54,6 +55,7 @@ NAV: tuple[NavItem, ...] = (
         ("finance.view",),
     ),
     NavItem("catalogs", "Справочники", "/catalogs", ("data.view",)),
+    NavItem("access-requests", "Заявки на доступ", "/access-requests", system_admin_only=True),
     NavItem("users", "Пользователи", "/users", system_admin_only=True),
     NavItem("organizations", "Организации", "/organizations", ("data.view",)),
     NavItem(
@@ -88,6 +90,8 @@ def render_nav(principal: Principal, active: str) -> str:
     is_admin = principal.is_system_admin
     links: list[str] = []
     for item in NAV:
+        if item.key == 'access-requests' and not get_settings().access_requests_enabled:
+            continue
         if not _can_see(item, permissions, is_admin):
             continue
         classes = ["nav-link"]
@@ -145,13 +149,24 @@ def render_page(
   </head>
   <body>
     <header class="topbar">
-      <span class="brand">Веб-панель управления</span>
+      <button id="nav-toggle" class="btn btn-ghost nav-toggle" type="button"
+              aria-controls="app-sidebar" aria-expanded="true" aria-label="Скрыть меню" hidden>
+        <span aria-hidden="true">☰</span>
+      </button>
+      <span class="brand"><span class="brand-full">Веб-панель управления</span><span class="brand-short">Веб-панель</span></span>
       <span class="spacer"></span>
       <span class="whoami" data-user="{user_name}">{user_name}</span>
       <button id="logout" type="button" class="btn btn-ghost">Выйти</button>
     </header>
     <div class="layout">
-      <aside class="sidebar">{nav}</aside>
+      <aside class="sidebar" id="app-sidebar">
+        <div class="nav-drawer-head">
+          <div class="nav-drawer-title"><strong>Меню</strong><span class="nav-drawer-user">{user_name}</span></div>
+          <button type="button" id="nav-close" class="btn btn-ghost nav-close" aria-label="Закрыть меню">×</button>
+        </div>
+        {nav}
+      </aside>
+      <div id="nav-backdrop" class="nav-backdrop" hidden aria-hidden="true"></div>
       <main class="content" id="content">
         {breadcrumbs}
         <h1>{escape(heading)}</h1>

@@ -4,6 +4,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -47,6 +48,10 @@ class Settings(BaseSettings):
     bot_health_host: str = "127.0.0.1"
     bot_health_port: int = Field(default=8081, ge=1, le=65535)
 
+    access_requests_enabled: bool = False
+    access_public_url: str = ""
+    access_bot_username: str = Field(default="", pattern=r"^(?:[A-Za-z0-9_]{5,32})?$")
+
     session_cookie_name: str = Field(default="twb_session", pattern=r"^[A-Za-z0-9_-]+$")
     session_ttl_seconds: int = Field(default=8 * 60 * 60, ge=300, le=7 * 24 * 60 * 60)
     session_cookie_secure: bool = False
@@ -67,6 +72,13 @@ class Settings(BaseSettings):
     def require_secure_production_cookie(self) -> Self:
         if self.environment == "production" and not self.session_cookie_secure:
             raise ValueError("SESSION_COOKIE_SECURE must be true in production")
+        if self.access_requests_enabled:
+            url = urlsplit(self.access_public_url)
+            if (url.scheme != "https" or not url.hostname or url.username or url.password
+                    or url.path not in ("", "/") or url.query or url.fragment
+                    or not self.access_bot_username):
+                raise ValueError("Access requests require an HTTPS origin and bot username")
+            self.access_public_url = self.access_public_url.rstrip("/")
         return self
 
 

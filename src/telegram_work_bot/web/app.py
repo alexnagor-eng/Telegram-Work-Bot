@@ -43,6 +43,7 @@ from telegram_work_bot.core.http_security import add_security_headers
 from telegram_work_bot.core.logging import configure_logging
 from telegram_work_bot.security.http import build_auth_router
 from telegram_work_bot.web.assets import build_asset_router
+from telegram_work_bot.web.onboarding import build_access_router
 from telegram_work_bot.web.pages import LoginRequired, build_page_router
 from telegram_work_bot.web.shell import LOGIN_HTML, render_error_page
 
@@ -86,6 +87,7 @@ for build_materials_router in (
     app.include_router(build_materials_router())
 
 app.include_router(build_asset_router())
+app.include_router(build_access_router())
 app.include_router(build_page_router())
 
 
@@ -103,4 +105,8 @@ async def _not_found(request: Request, _: Exception) -> HTMLResponse | JSONRespo
 
 @app.get("/login", response_class=HTMLResponse, include_in_schema=False)
 async def login_page() -> str:
+    if get_settings().access_requests_enabled:
+        return LOGIN_HTML.replace(
+            "</main>", '<p><a href="/access-request">Запросить доступ</a></p></main>'
+        )
     return LOGIN_HTML

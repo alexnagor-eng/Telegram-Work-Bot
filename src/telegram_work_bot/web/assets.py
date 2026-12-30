@@ -13,6 +13,7 @@ from fastapi import APIRouter
 from fastapi.responses import Response
 
 from telegram_work_bot.web.materials_assets import MATERIALS_CSS, MATERIALS_JS
+from telegram_work_bot.web.onboarding_assets import ACTIVATE_JS, ADMIN_JS, REQUEST_JS
 
 APP_CSS = """
 :root {
@@ -83,6 +84,53 @@ form input, form select, form textarea { display: block; width: 100%; margin-top
 .report-tabs .is-active { background: var(--accent); color: var(--accent-ink); }
 .report-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: end; }
 .report-filters label { margin: 0; }
+
+/* Adaptive shell: same navigation and permissions at every viewport width. */
+[hidden] { display: none !important; }
+.nav-toggle, .nav-close { flex: none; width: 44px; height: 44px; padding: 0;
+  font-size: 22px; line-height: 1; }
+.nav-toggle:focus-visible, .nav-close:focus-visible, .nav-link:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: -2px; }
+.brand-short, .nav-drawer-head { display: none; }
+.content { min-width: 0; overflow-x: auto; overflow-wrap: anywhere; }
+.toolbar { flex-wrap: wrap; }
+.toolbar > *, form > * { min-width: 0; max-width: 100%; }
+form input, form select, form textarea { max-width: 100%; }
+.login-card { max-width: calc(100vw - 24px); }
+.nav-ready.nav-collapsed .sidebar { display: none; }
+.nav-ready.nav-collapsed .content { max-width: none; }
+@media (max-width: 760px) {
+  .topbar { position: sticky; top: 0; z-index: 20; min-height: 58px;
+    gap: 8px; padding: 7px 12px; }
+  .brand-full, .topbar .whoami { display: none; }
+  .brand-short { display: inline; }
+  .brand { min-width: 0; overflow-wrap: anywhere; }
+  .topbar #logout { min-height: 44px; flex: none; }
+  .layout { display: block; min-height: calc(100vh - 100px); }
+  .sidebar { width: auto; border-right: 0; border-bottom: 1px solid var(--line);
+    padding: 0; }
+  .content { width: 100%; padding: 14px 12px; max-width: none; }
+  .content h1 { font-size: 20px; }
+  .nav-link { padding: 12px 16px; min-height: 44px; }
+  .nav-ready .sidebar { display: none; }
+  .nav-ready.nav-mobile-open { overflow: hidden; }
+  .nav-ready.nav-mobile-open .sidebar { display: flex; flex-direction: column;
+    position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(320px, 86vw);
+    max-width: 100%; overflow-y: auto; overscroll-behavior: contain;
+    border: 0; box-shadow: 4px 0 24px rgba(28,37,48,.22);
+    padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .nav-ready.nav-mobile-open .nav-drawer-head { display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; padding: 12px 14px;
+    border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; }
+  .nav-drawer-title { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+  .nav-drawer-user { font-size: 13px; color: var(--muted); }
+  .nav-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(28,37,48,.42); }
+  .toolbar input[type=search], .toolbar select, form input, form select, form textarea {
+    font-size: 16px; min-height: 40px; }
+  form input[type=checkbox], form input[type=radio] { min-height: 0; width: auto; }
+  .report-filters, .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+}
+
 """
 
 # --- JavaScript modules -----------------------------------------------------
@@ -282,6 +330,91 @@ form.addEventListener('submit', async (event) => {
 """
 
 APP_JS = """import { logout } from './http.js';
+
+// Keep the original links and server-side authorization intact. The drawer is
+// only a responsive navigation disclosure; no network or permission changes.
+function setupNavigation() {
+  const toggle = document.getElementById('nav-toggle');
+  const sidebar = document.getElementById('app-sidebar');
+  const close = document.getElementById('nav-close');
+  const backdrop = document.getElementById('nav-backdrop');
+  if (!toggle || !sidebar || !close || !backdrop) return;
+  const mobile = window.matchMedia('(max-width: 760px)');
+  const storageKey = 'twb_sidebar_collapsed';
+  const background = [document.querySelector('.topbar'), document.getElementById('content'),
+    document.querySelector('.footer')].filter(Boolean);
+  let desktopCollapsed = false;
+  let mobileOpen = false;
+  try { desktopCollapsed = localStorage.getItem(storageKey) === '1'; } catch { /* optional */ }
+
+  function sync() {
+    const drawer = mobile.matches && mobileOpen;
+    const expanded = mobile.matches ? drawer : !desktopCollapsed;
+    document.body.classList.toggle('nav-collapsed', !mobile.matches && desktopCollapsed);
+    document.body.classList.toggle('nav-mobile-open', drawer);
+    backdrop.hidden = !drawer;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    const label = expanded ? 'Скрыть меню' : 'Открыть меню';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    if (drawer) {
+      sidebar.setAttribute('role', 'dialog');
+      sidebar.setAttribute('aria-modal', 'true');
+      sidebar.setAttribute('aria-label', 'Меню навигации');
+    } else {
+      sidebar.removeAttribute('role');
+      sidebar.removeAttribute('aria-modal');
+      sidebar.removeAttribute('aria-label');
+    }
+    background.forEach((node) => { node.inert = drawer; });
+  }
+  function closeDrawer(restoreFocus = true) {
+    if (!mobileOpen) return;
+    mobileOpen = false;
+    sync();
+    if (restoreFocus) toggle.focus();
+  }
+  toggle.addEventListener('click', () => {
+    if (mobile.matches) {
+      if (mobileOpen) closeDrawer();
+      else { mobileOpen = true; sync(); close.focus(); }
+      return;
+    }
+    desktopCollapsed = !desktopCollapsed;
+    try { localStorage.setItem(storageKey, desktopCollapsed ? '1' : '0'); } catch { /* optional */ }
+    sync();
+  });
+  close.addEventListener('click', () => closeDrawer());
+  backdrop.addEventListener('click', () => closeDrawer());
+  sidebar.addEventListener('click', (event) => {
+    if (mobileOpen && event.target.closest('a.nav-link')) closeDrawer();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (!mobile.matches || !mobileOpen) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeDrawer(); }
+    if (event.key !== 'Tab') return;
+    const focusable = [close, ...sidebar.querySelectorAll('a.nav-link')];
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !sidebar.contains(document.activeElement))) {
+      event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !sidebar.contains(document.activeElement))) {
+      event.preventDefault(); first.focus();
+    }
+  });
+  function resetDrawer() {
+    const focusInSidebar = sidebar.contains(document.activeElement);
+    mobileOpen = false;
+    sync();
+    if (focusInSidebar && (mobile.matches || desktopCollapsed || document.activeElement === close)) toggle.focus();
+  }
+  if (mobile.addEventListener) mobile.addEventListener('change', resetDrawer);
+  else mobile.addListener(resetDrawer);
+  window.addEventListener('pageshow', (event) => { if (event.persisted) resetDrawer(); });
+  toggle.hidden = false;
+  document.body.classList.add('nav-ready');
+  sync();
+}
+setupNavigation();
 
 const logoutButton = document.getElementById('logout');
 if (logoutButton) logoutButton.addEventListener('click', () => { logout(); });
@@ -3932,6 +4065,9 @@ export async function mount(view) {
 """
 
 ASSETS: dict[str, tuple[str, str]] = {
+    "access-request.js": (REQUEST_JS, "application/javascript"),
+    "activate-account.js": (ACTIVATE_JS, "application/javascript"),
+    "access-admin.js": (ADMIN_JS, "application/javascript"),
     "app.css": (APP_CSS + MATERIALS_CSS, "text/css"),
     "http.js": (HTTP_JS, "application/javascript"),
     "paging.js": (PAGING_JS, "application/javascript"),

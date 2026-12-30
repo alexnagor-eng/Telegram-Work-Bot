@@ -36,6 +36,7 @@ from telegram_work_bot.db.models.materials_telegram import (
     MaterialsTelegramEvidence,
 )
 from telegram_work_bot.db.models.ocr import OcrDocument, OcrOriginal, OcrRevision, OcrSubmission
+from telegram_work_bot.db.models.onboarding import AccessRequest
 from telegram_work_bot.db.models.planning import (
     MaterialOrderLine,
     MaterialPlannedLine,
@@ -89,6 +90,7 @@ from telegram_work_bot.db.models.work import (
 )
 
 __all__ = [
+    "AccessRequest",
     "ApprovalCommandResult",
     "ApprovalEvent",
     "ApprovalRoute",

@@ -87,7 +87,7 @@ def build_page_router() -> APIRouter:
             )
 
     for nav_item in NAV:
-        if nav_item.key != "dashboard":
+        if nav_item.key not in {"dashboard", "access-requests"}:
             _register(nav_item)
 
     return router

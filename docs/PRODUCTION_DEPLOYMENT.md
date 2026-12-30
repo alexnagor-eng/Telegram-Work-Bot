@@ -117,6 +117,16 @@ photo limits and allowed work-report backdate window. Keep existing product defa
 the owner approves a business setting change. Container paths are fixed to
 `/var/lib/telegram-work-bot/{imports,photos,logs}`; do not set host paths in that namespace.
 No separate mandatory DATABASE_URL, API_PORT, WEB_PORT or BOT_HEALTH_PORT is needed.
+
+Optional access requests (v0.1.2): leave `ACCESS_REQUESTS_ENABLED=false` until HTTPS,
+Telegram polling and the notification worker are operational. To enable, set
+`ACCESS_REQUESTS_ENABLED=true`, `ACCESS_PUBLIC_URL=https://<your-public-domain>`
+(exact HTTPS origin, no path or trailing slash) and
+`ACCESS_BOT_USERNAME=<your-bot-username>` (without @). The origin must match the
+public browser URL; use your own token, bot name and domain. No public SMTP, IMAP
+or Telegram webhook port is needed. Review the [access-request operating guide](ACCESS_REQUESTS_PILOT.md)
+and [v0.1.2 update guide](RELEASE_V0.1.2.md) before enabling new-user intake.
+
 Local disposable proof deliberately uses BOT_ENABLED=false and a synthetic token;
 that configuration is not suitable for commissioned production.
 
@@ -196,7 +206,7 @@ Run as the administrator with sudo; commands with secret files run as root.
    dc run --rm migrate alembic check
    ```
 
-   Expected single head/current **`0025_m13_purpose_export`**, check no pending schema changes.
+   Expected single head/current **`0026_access_requests`**, check no pending schema changes.
    Capture exit codes and protected logs. On failure keep writers stopped and follow rollback.
    Application startup does not run migrations: production override removes that dependency
    and places migrate in the maintenance profile. Reboots must not rerun migration blindly.
@@ -321,7 +331,7 @@ for real-server scenarios until the installer verifies them.
 | Status | Responsible | Deadline | Risk | Check / evidence |
 | --- | --- | --- | --- | --- |
 | NOT VERIFIED | Deployment operator | Before cutover | Wrong candidate | Reviewed public package SHA and image IDs |
-| NOT VERIFIED | Deployment operator | Before cutover | Schema mismatch | current/heads 0025_m13_purpose_export; Alembic check PASS |
+| NOT VERIFIED | Deployment operator | Before cutover | Schema mismatch | current/heads 0026_access_requests; Alembic check PASS |
 | NOT VERIFIED | Deployment operator | Before cutover | Exposure / TLS failure | Valid domain certificate/renewal config, redirect, only intended ports reachable externally |
 | NOT VERIFIED | Owner + operator | Before cutover | Access failure | Bootstrap admin, HTTPS login, secure cookie, CSRF protected action, representative Web/report/photo checks |
 | NOT VERIFIED | Deployment operator | Before cutover | Lost persistence | Controlled app restart and host reboot; known DB record/photo preserved; all services return |

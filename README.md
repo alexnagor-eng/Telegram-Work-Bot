@@ -1,4 +1,4 @@
-# Telegram Work Bot · v0.1.1
+# Telegram Work Bot · v0.1.2
 
 ## Инструкции на русском языке
 
@@ -16,6 +16,17 @@ reporting and XLSX exports. Materials planning, logistics, physical receipt, ins
 
 Self-hosted distribution for independent installations. Each installation uses its own Telegram bot token, database, and administrator. Live Telegram delivery and production commissioning must be verified on the target environment.
 
+## Что нового в v0.1.2
+
+- Подача заявок через веб-форму и подтверждение личности через Telegram; согласование администратором с назначением роли и проекта. Установка пароля по одноразовой ссылке, без SMTP.
+- Адаптивная веб-панель: меню на телефоне скрыто и выдвигается по кнопке ☰; на ПК его можно свернуть, состояние запоминается.
+- Публичное развёртывание по HTTPS на собственном сервере: Caddy, защищённые сессии, закрытые внутренние порты. Это существующая схема с новым сценарием подключения.
+- Миграция `0026_access_requests` сохраняет ранее созданные учётные записи и данные.
+
+[Руководство v0.1.2: обновление, настройка заявок и мобильный интерфейс](docs/RELEASE_V0.1.2.md) · [Сценарий заявок и испытания](docs/ACCESS_REQUESTS_PILOT.md).
+
+Предыдущие иллюстрированные руководства описывают материалы и развёртывание v0.1.1. При установке v0.1.2 используйте актуальные команды и head в новом руководстве.
+
 ## Обновление и материалы
 
 Руководства выше описывают обновление с 0015 до 0025 с сохранением внешней конфигурации и именованных томов, резервное копирование, работу с материалами и подключение необязательного OCR. Перед обновлением сделайте согласованную резервную копию БД и файлов. Результат OCR требует ручной проверки и отдельной физической приёмки. Для выгрузки материалов требуется одновременно materials.view и materials.export, а также применимые специальные права. Точность OCR на реальных документах и ввод в эксплуатацию на Ryzen остаются отдельными этапами.
@@ -29,7 +40,7 @@ Self-hosted distribution for independent installations. Each installation uses i
 
 Web role/scope administration and audit pages are placeholders; role/scope operations use the Admin API. Excel fact upload is Telegram-only; Web «ВОР-сметы» imports planning sources.
 
-This distribution contains the application and operational tools. Internal development tools and QA suites are not included; the development-only Compose `test` profile is not supported here. The software is distributed under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.
+This distribution contains the application, operational tools and focused access-request regression tests. The internal development tools and full historical QA suite are not included; the development-only Compose `test` profile is not supported here. The software is distributed under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.
 
 ## Quick install — Windows, Linux and macOS
 
@@ -145,7 +156,7 @@ immutable security audit protection, indexes, and idempotent RBAC seed data.
 organization parent index, and concurrent location-cycle protection. Later revisions add
 production WorkItems (0005), WorkReports (0006), approval integrity
 (0007–0011), reporting (0012), notifications (0013–0014), and Excel import/provenance (0015).
-Revisions 0016–0025 add materials and logistics, inspection, warehouse, OCR, Telegram and Web workflows. The single current head is `0025_m13_purpose_export`. Install through the existing Alembic
+Revisions 0016–0025 add materials and logistics, inspection, warehouse, OCR, Telegram and Web workflows. Revision 0026 adds access requests and one-time activation. The single current head is `0026_access_requests`. Install through the existing Alembic
 chain. Back up persistent data before future production migration; downgrade across 0015
 refuses any stored Excel import batch, including failed/cancelled history.
 Catalog API fields, filters, permissions and lifecycle are documented in

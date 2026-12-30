@@ -15,6 +15,7 @@ from telegram_work_bot import __version__
 from telegram_work_bot.bot.approvals import build_approval_router
 from telegram_work_bot.bot.auth import TelegramAuthorizationMiddleware, authorized_start
 from telegram_work_bot.bot.materials import build_materials_router
+from telegram_work_bot.bot.onboarding import build_onboarding_router
 from telegram_work_bot.bot.work_reports import build_work_report_router
 from telegram_work_bot.core.config import Settings, get_settings
 from telegram_work_bot.core.logging import configure_logging
@@ -28,6 +29,8 @@ def build_dispatcher() -> Dispatcher:
     router = Router()
     router.message.outer_middleware(TelegramAuthorizationMiddleware())
     router.message.register(authorized_start, CommandStart())
+    if get_settings().access_requests_enabled:
+        dispatcher.include_router(build_onboarding_router())
     dispatcher.include_router(build_materials_router())
     dispatcher.include_router(router)
     dispatcher.include_router(build_approval_router())
